@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="DivineTech Management Intelligence System">
+  <title>Divine MIS</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23171814%22/><path d=%22M15 42V22l17-10 17 10v20L32 52z%22 fill=%22%23f9b83d%22/><path d=%22M32 12v40l17-10V22z%22 fill=%22%23fff%22/%3E</svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#overview" aria-label="Divine MIS 홈">
+        <img src="assets/divinetech-logo.png" alt="Divine Technology">
+      </a>
+
+      <nav class="primary-nav" aria-label="주 메뉴">
+        <p class="nav-label">Workspace</p>
+        <a class="nav-item active" href="#overview" data-view="overview">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span>관리 요약</span>
+        </a>
+        <a class="nav-item" href="#my-work" data-view="my-work">
+          <span class="nav-icon" aria-hidden="true">✓</span><span>내 업무</span><span class="nav-count">7</span>
+        </a>
+        <a class="nav-item" href="#projects" data-view="projects">
+          <span class="nav-icon" aria-hidden="true">◇</span><span>프로젝트</span>
+        </a>
+        <a class="nav-item" href="#issues" data-view="issues">
+          <span class="nav-icon" aria-hidden="true">!</span><span>이슈 / Blocked</span><span class="nav-count">4</span>
+        </a>
+        <a class="nav-item" href="#decisions" data-view="decisions">
+          <span class="nav-icon" aria-hidden="true">↳</span><span>의사결정</span><span class="nav-count alert">3</span>
+        </a>
+        <a class="nav-item" href="#results" data-view="results">
+          <span class="nav-icon" aria-hidden="true">◎</span><span>주요 결과</span>
+        </a>
+
+        <p class="nav-label nav-section">Intelligence</p>
+        <a class="nav-item" href="#briefs" data-view="briefs">
+          <span class="nav-icon" aria-hidden="true">≡</span><span>Brief 센터</span>
+        </a>
+        <a class="nav-item" href="#ai-inbox" data-view="ai-inbox">
+          <span class="nav-icon spark" aria-hidden="true">✦</span><span>AI Inbox</span><span class="nav-count ai">5</span>
+        </a>
+        <a class="nav-item" href="#admin" data-view="admin">
+          <span class="nav-icon" aria-hidden="true">⚙</span><span>관리</span>
+        </a>
+      </nav>
+
+      <div class="sync-card">
+        <div class="sync-head"><span id="connectorStateText"><i class="live-dot unknown-state"></i> 연동 상태 확인 중</span><button class="icon-button" id="syncButton" aria-label="Notion 지금 동기화">↻</button></div>
+        <div class="sync-meta"><span id="syncText">검증 전</span><span id="syncStateText">확인 중</span></div>
+      </div>
+
+      <div class="profile">
+        <div class="avatar">이</div>
+        <div><strong>이용채</strong><span>경영 관리자</span></div>
+        <button class="icon-button" aria-label="프로필 메뉴">•••</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="메뉴 열기">☰</button>
+        <div class="search-wrap">
+          <span aria-hidden="true">⌕</span>
+          <input id="globalSearch" type="search" placeholder="프로젝트, 업무, 담당자 검색" aria-label="전체 검색">
+          <kbd>⌘ K</kbd>
+        </div>
+        <div class="top-actions">
+          <div class="freshness" id="dataFreshness"><i class="live-dot unknown-state"></i><span>데이터 기준 확인 중</span></div>
+          <button class="icon-button notice" aria-label="알림">♢<span></span></button>
+          <button class="primary-button" data-action="quick-update">+ 2분 업데이트</button>
+        </div>
+      </header>
+
+      <div id="runtimeBanner" class="runtime-banner" role="status">연동 상태를 확인하고 있습니다.</div>
+      <div id="appContent" class="content" tabindex="-1"></div>
+    </main>
+  </div>
+
+  <div class="mobile-overlay" id="mobileOverlay"></div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="닫기">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <template id="overviewView">
+    <section class="page-head reveal">
+      <div>
+        <p class="eyebrow">금요일 · 2026. 08. 07</p>
+        <h1>좋은 아침입니다, 이용채님.</h1>
+        <p>오늘은 <strong>3개의 의사결정</strong>과 <strong>2개의 일정 위험</strong>에 집중해야 합니다.</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="secondary-button" data-nav="briefs">Daily Brief 검토</button>
+        <button class="primary-button" data-action="quick-update">+ 2분 업데이트</button>
+      </div>
+    </section>
+
+    <section class="attention-panel reveal delay-1">
+      <div class="attention-copy">
+        <div class="section-kicker"><span class="pulse-icon">✦</span> 오늘의 우선 개입</div>
+        <h2>오늘 먼저 풀어야 할 세 가지</h2>
+        <p>사실과 기한을 기준으로 제안된 관리자 개입 순서입니다.</p>
+      </div>
+      <div class="focus-list">
+        <button class="focus-item" data-nav="decisions">
+          <span class="focus-number">01</span>
+          <span><strong>센서 납품사 변경 승인</strong><small>오늘 결정 필요 · 생산 검증 3일 지연 가능</small></span>
+          <span class="arrow">→</span>
+        </button>
+        <button class="focus-item" data-nav="issues">
+          <span class="focus-number">02</span>
+          <span><strong>Vision 모듈 시험 Blocked</strong><small>4일째 정체 · 품질팀 지원 필요</small></span>
+          <span class="arrow">→</span>
+        </button>
+        <button class="focus-item" data-nav="projects">
+          <span class="focus-number">03</span>
+          <span><strong>A-17 고객 데모 범위 확인</strong><small>내일 12:00까지 · 범위 미확정</small></span>
+          <span class="arrow">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="metric-grid reveal delay-2" aria-label="핵심 지표">
+      <article class="metric-card actionable" data-nav="issues" tabindex="0">
+        <div class="metric-label">새로운 Blocked / 중요 Issue <span class="metric-icon">!</span></div>
+        <div class="metric-value"><span id="blockedMetric">2</span> <small>건</small></div>
+        <p><span class="danger-text">최장 6일</span> · 고객 검수 일정 영향</p>
+      </article>
+      <article class="metric-card actionable" data-nav="decisions" tabindex="0">
+        <div class="metric-label">Decision 대기 <span class="metric-icon">↳</span></div>
+        <div class="metric-value"><span id="decisionMetric">3</span> <small>건</small></div>
+        <p><span class="warning-text">1건 오늘 마감</span> · 지연 영향 확인 필요</p>
+      </article>
+      <article class="metric-card actionable" data-nav="my-work" tabindex="0">
+        <div class="metric-label">기한 위험 <span class="metric-icon">▲</span></div>
+        <div class="metric-value"><span id="dueMetric">3</span> <small>건</small></div>
+        <p><span class="warning-text">오늘 1건</span> · 2일 지난 업무 1건</p>
+      </article>
+      <article class="metric-card actionable" data-nav="projects" tabindex="0">
+        <div class="metric-label">Project Health 변화 <span class="metric-icon">◇</span></div>
+        <div class="metric-value"><span id="healthMetric">2</span> <small>건</small></div>
+        <p><span class="danger-text">Red 전환 1건</span> · Unknown 1건</p>
+      </article>
+    </section>
+
+    <div class="dashboard-grid reveal delay-3">
+      <section class="panel health-panel">
+        <div class="panel-head">
+          <div><h2>프로젝트 건강도</h2><p>위험 프로젝트를 먼저 표시합니다.</p></div>
+          <button class="text-button" data-nav="projects">전체 프로젝트 보기 →</button>
+        </div>
+        <div class="project-list">
+          <button class="project-row" data-project="AI 비전 검사 자동화">
+            <span class="status-glyph red">R</span>
+            <span class="project-main"><strong>AI 비전 검사 자동화</strong><small>DIV-2026-014 · 이정훈</small></span>
+            <span class="project-reason"><strong>핵심 시험 4일 지연</strong><small>고객 검수 일정 영향</small></span>
+            <span class="project-date"><small>목표일</small><strong>08.14</strong></span>
+            <span class="arrow">→</span>
+          </button>
+          <button class="project-row" data-project="스마트팩토리 데이터 허브">
+            <span class="status-glyph amber">A</span>
+            <span class="project-main"><strong>스마트팩토리 데이터 허브</strong><small>DIV-2026-009 · 박서연</small></span>
+            <span class="project-reason"><strong>아키텍처 결정 대기</strong><small>Needed by 오늘</small></span>
+            <span class="project-date"><small>목표일</small><strong>08.28</strong></span>
+            <span class="arrow">→</span>
+          </button>
+          <button class="project-row" data-project="A-17 고객 PoC">
+            <span class="status-glyph amber">A</span>
+            <span class="project-main"><strong>A-17 고객 PoC</strong><small>DIV-2026-017 · 최유진</small></span>
+            <span class="project-reason"><strong>데모 범위 확인 필요</strong><small>고객 회신 대기</small></span>
+            <span class="project-date"><small>목표일</small><strong>08.21</strong></span>
+            <span class="arrow">→</span>
+          </button>
+          <button class="project-row" data-project="R&D 지식자산 통합">
+            <span class="status-glyph green">G</span>
+            <span class="project-main"><strong>R&amp;D 지식자산 통합</strong><small>DIV-2026-005 · 정민수</small></span>
+            <span class="project-reason"><strong>계획대로 진행 중</strong><small>이번 주 2건 완료</small></span>
+            <span class="project-date"><small>목표일</small><strong>09.04</strong></span>
+            <span class="arrow">→</span>
+          </button>
+        </div>
+      </section>
+
+      <aside class="side-stack">
+        <section class="panel decision-mini">
+          <div class="panel-head"><div><h2>결정 대기열</h2><p>기한이 가까운 순</p></div><button class="text-button" data-nav="decisions">결정 대기열 보기 →</button></div>
+          <button class="decision-card urgent" data-decision="sensor">
+            <div><span class="tag danger">오늘</span><span class="source-badge">근거 3</span></div>
+            <strong>센서 납품사를 B사로 변경할까요?</strong>
+            <p>결정 지연 시 생산 검증 3일 지연</p>
+            <div class="person-line"><span class="mini-avatar">이</span><span>이용채 · 최종 결정</span><span>18:00</span></div>
+          </button>
+          <button class="decision-card" data-decision="architecture">
+            <div><span class="tag warning">D-2</span><span class="source-badge">근거 5</span></div>
+            <strong>데이터 허브 저장 구조 선택</strong>
+            <p>추천안: Hybrid 구조로 1차 출시</p>
+            <div class="person-line"><span class="mini-avatar violet">이</span><span>이정훈 · 기술 결정</span><span>08.09</span></div>
+          </button>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="panel-head"><div><h2>이번 주 확인된 주요 결과</h2><p>전 영업일 이후</p></div><button class="text-button" data-nav="results">검증 결과 보기 →</button></div>
+          <div class="result-item">
+            <span class="result-icon">✓</span>
+            <div><strong>불량 검출 정확도 97.8% 달성</strong><p>목표 96% 대비 +1.8%p · 검증 리포트 연결됨</p><small>AI 비전 검사 자동화 · 47분 전</small></div>
+          </div>
+          <div class="result-item">
+            <span class="result-icon">✓</span>
+            <div><strong>연구기록 124건 연결 완료</strong><p>분류 정확도 샘플 검수 통과</p><small>R&amp;D 지식자산 통합 · 어제 16:42</small></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="brief-footer reveal delay-3">
+      <span><i class="live-dot"></i> Daily Brief · 08:30 KST 자동 생성</span>
+      <span>사실 14건 · AI 추론 3건 · 추천 3건</span>
+      <button class="text-button" data-nav="briefs">근거와 최신성 검토 →</button>
+    </footer>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
